@@ -18,11 +18,25 @@ Examples:
 | What | Where |
 |------|-------|
 | Notebooks for a specific dataset | `experiments/<dataset>/notebooks/` |
-| Results (CSV, JSON, plots) for a specific dataset | `experiments/<dataset>/results/` |
-| General-purpose notebooks (not dataset-specific) | `notebooks/<numbered-folder>/` |
-| Training or utility scripts | `scripts/training/` or `scripts/visualization/` |
+| Results (CSV, plots) for a specific dataset | `experiments/<dataset>/results/` |
+| Cross-dataset notebooks | `notebooks/alpha_sweep/` or `notebooks/seed_runs/` |
+| Cross-dataset aggregated results | `results/combined/` |
+| Ablation study outputs | `results/ablations/<study>/` |
+| Ablation runner scripts | `scripts/ablations/` |
 | Figures for the paper | `paper/figures/` |
 | Reports and documents | `reports/documents/` |
+
+### File naming
+
+Result files drop the dataset prefix (the folder already names it) and use two-decimal alpha:
+
+```
+benchmark_alpha0.05.csv
+fl_history_alpha0.10.csv
+figures/benchmark_alpha0.50.png
+```
+
+Only in `results/seed_runs/` (which mixes datasets) do files keep a `<dataset>_` prefix.
 
 ### Adding experiment results
 

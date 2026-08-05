@@ -1,17 +1,27 @@
-# SAML Experiments
+# SAML
 
-**Dataset**: SAML anti-money laundering dataset
+**Dataset**: SAML anti-money laundering dataset with fraud typology labels.
 
-## Experiments
+Typology labels are what make the `moe_typology_aware` gating variant possible.
 
-| Experiment | FL Algorithm | Status |
-|------------|-------------|--------|
-| FedAvg | FedAvg | Done |
-| FedProx | FedProx | Done |
-| SCAFFOLD | SCAFFOLD | Done |
-| Per-FedAvg | Per-FedAvg | Done |
-| Alpha Sweep | All | Done |
+## Notebooks
+
+| Notebook | FL algorithm |
+|----------|-------------|
+| `notebooks/fedavg.ipynb` | FedAvg |
+| `notebooks/fedprox.ipynb` | FedProx |
+| `notebooks/persfl.ipynb` | Per-FedAvg |
+| `notebooks/scaffold.ipynb` | SCAFFOLD |
+
+The cross-dataset sweep is in
+[`notebooks/alpha_sweep/moe_fl_alpha_sweep_main.ipynb`](../../notebooks/alpha_sweep/moe_fl_alpha_sweep_main.ipynb).
 
 ## Results
 
-Place CSV results, benchmark plots, and training logs in `results/`.
+| File | Contents |
+|------|----------|
+| `results/benchmark_alpha{0.05,0.10,0.50}.csv` | Final metrics per method |
+| `results/fl_history_alpha{0.05,0.10,0.50}.csv` | Per-round FL training history |
+| `results/figures/benchmark_alpha*.png` | Benchmark comparison plots |
+
+Write-up: `results/saml_report.docx`

@@ -10,14 +10,14 @@
 
 ## Overview
 
-Traditional fraud detection requires pooling transaction data in a central server, which is legally and ethically problematic across separate financial institutions. This project implements a **Federated Learning (FL)** framework with **Mixture-of-Experts (MoE)** aggregation where:
+Traditional fraud detection requires pooling transaction data in a central server, which is legally and ethically problematic across separate financial institutions. This project implements a **Federated Learning (FL)** framework with **Mixture-of-Experts (MoE)** fusion where:
 
 - Each bank trains a fraud detection model **locally on its own data**
 - Only **model weights** are shared with a central aggregation server
 - Raw transactions **never leave the originating institution**
-- A **learnable gating network** selects the best expert per sample at inference time
+- A **gating network** fuses expert predictions at inference time
 
-The framework is evaluated across **five FL aggregation strategies**, **four model backbones**, **three privacy mechanisms**, and **three real-world fraud datasets** with non-IID Dirichlet partitioning.
+The framework is benchmarked across **three real-world fraud datasets**, **three non-IID levels**, and **five random seeds**.
 
 ---
 
@@ -26,9 +26,8 @@ The framework is evaluated across **five FL aggregation strategies**, **four mod
 ```
                         +---------------------------+
                         |      GLOBAL SERVER        |
-                        |  MoE Gating Network       |
-                        |  Expert Fusion / Agg.     |
-                        |  Privacy Mechanism        |
+                        |  MoE Gating / Fusion      |
+                        |  FL Aggregation           |
                         +-----+----------+----------+
                               |          |
               weights only    |          |    weights only
@@ -44,45 +43,35 @@ The framework is evaluated across **five FL aggregation strategies**, **four mod
 
 ---
 
-## FL Algorithms
+## Methods Compared
 
-| Algorithm | Strategy | Key Idea |
-|-----------|----------|----------|
-| **FedAvg** | Averaging | Weighted average of client updates |
-| **FedProx** | Proximal | Adds proximal term to handle heterogeneity |
-| **SCAFFOLD** | Control variates | Corrects client drift with control variates |
-| **Per-FedAvg** | Personalization | Meta-learning based personalized FL |
-| **MOON** | Contrastive | Model-contrastive learning across clients |
+**Federated baselines:** FedAvg, FedProx, Per-FedAvg (personalized)
 
-## Model Backbones
+**Centralized baselines:** XGBoost, LightGBM, CatBoost
 
-| Model | Type | Notes |
-|-------|------|-------|
-| Logistic Regression | Linear | Baseline |
-| MLP | Neural | Dense(64) -> Dense(32) -> Sigmoid |
-| ResNet (Tabular) | Deep | Residual connections for tabular data |
-| TabNet | Attention | Attentive feature selection |
-| XGBoost + Neural | Hybrid | XGBoost leaf embeddings fed into neural classifier |
+**MoE fusion variants:**
 
-## Privacy Mechanisms
-
-| Mechanism | Description |
-|-----------|-------------|
-| **Differential Privacy (DP)** | Calibrated Gaussian noise on aggregated weights |
-| **Gradient Sparsification** | Top-k gradient compression to reduce leakage surface |
-| **No DP (baseline)** | Unprotected baseline for comparison |
+| Variant | Gating strategy |
+|---------|----------------|
+| `moe_static` | Fixed uniform expert weights |
+| `moe_performance` | Weights by validation performance |
+| `moe_confidence` | Weights by per-sample prediction confidence |
+| `moe_typology_aware` | Conditioned on fraud typology (oracle at inference) |
 
 ---
 
 ## Datasets
 
-| Dataset | Source | Transactions | Fraud Rate | Features |
-|---------|--------|-------------|------------|----------|
-| **ULB Credit Card** | [Kaggle](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) | 284,807 | 0.17% | 28 PCA + Amount + Time |
-| **IBM AML** | IBM | Multiple variants (S/M/L) | Varies | Synthetic AML transactions |
-| **SAML** | Proprietary | -- | -- | Anti-money laundering features |
+| Dataset | Source | Notes |
+|---------|--------|-------|
+| **ULB Credit Card** | [Kaggle](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) | 284,807 transactions, 0.17% fraud, 28 PCA features |
+| **IBM AML** | IBM synthetic AML | Variants: HI/LI x Small/Medium/Large |
+| **SAML** | Anti-money laundering | Typology-labelled transactions |
 
-All datasets are **gitignored**. See [`data/README.md`](data/README.md) for download instructions.
+Datasets are **gitignored**. See [`data/README.md`](data/README.md) for download instructions.
+
+**Non-IID levels:** Dirichlet alpha in {0.05, 0.10, 0.50}
+**Seeds:** {0, 1, 2, 3, 42}
 
 ---
 
@@ -91,148 +80,108 @@ All datasets are **gitignored**. See [`data/README.md`](data/README.md) for down
 ```
 .
 +-- README.md
++-- CONTRIBUTING.md
 +-- LICENSE
 +-- requirements.txt
-+-- .gitignore
-+-- CONTRIBUTING.md
 |
-+-- src/                               # Core framework
-|   +-- __init__.py
-|   +-- data_utils.py                  # Data loading, EDA, Dirichlet partitioning
-|   +-- federated_learning.py          # FL engine, server, client
-|   +-- models/                        # Model definitions
-|   |   +-- logistic_regression.py
-|   |   +-- mlp.py
-|   |   +-- resnet_tabular.py
-|   |   +-- tabnet.py
-|   +-- fl_algorithms/                 # FL aggregation strategies
-|   |   +-- fedavg.py
-|   |   +-- fedprox.py
-|   |   +-- scaffold.py
-|   |   +-- persfl.py
-|   |   +-- moon.py
-|   +-- privacy/                       # Privacy mechanisms
-|       +-- differential_privacy.py
-|       +-- sparsification.py
++-- notebooks/                            # Cross-dataset experiment notebooks
+|   +-- alpha_sweep/
+|   |   +-- moe_fl_alpha_sweep_main.ipynb    # Main experiment (all 3 datasets x 3 alphas)
+|   +-- seed_runs/
+|   |   +-- moe_fl_seed{0,1,2,3,42}.ipynb    # Reproducibility runs
+|   +-- aggregation/
+|       +-- multi_seed_aggregator.ipynb      # Aggregates seeds into combined results
 |
-+-- notebooks/                         # Experiment notebooks (numbered)
-|   +-- 01_exploration/                # EDA and data analysis
-|   +-- 02_fl_algorithms/              # One notebook per FL algorithm
-|   +-- 03_moe_experiments/            # Mixture-of-Experts experiments
-|   +-- 04_alpha_sweep/                # Dirichlet alpha sweep per dataset
-|   +-- 05_benchmarks/                 # Long-epoch convergence checks
-|
-+-- experiments/                       # Per-dataset experiment folders
-|   +-- ulb_creditcard/                # ULB Kaggle Credit Card
-|   |   +-- notebooks/
++-- experiments/                          # Per-dataset experiments
+|   +-- ulb_creditcard/
+|   |   +-- results/                         # benchmark + fl_history per alpha
+|   +-- ibm_aml/
+|   |   +-- notebooks/                       # Per-variant alpha sweeps
 |   |   +-- results/
-|   |   +-- README.md
-|   +-- ibm_aml/                       # IBM AML (all variants)
-|   |   +-- notebooks/
-|   |   +-- results/
-|   |   +-- README.md
-|   +-- saml/                          # SAML dataset
-|       +-- notebooks/
+|   |       +-- variants/                    # hi_small, hi_medium, hi_large, li_small, li_large
+|   +-- saml/
+|       +-- notebooks/                       # Per-algorithm notebooks
 |       +-- results/
-|       +-- README.md
 |
-+-- results/                           # Aggregated experiment results
-|   +-- fl_lr/                         # FL + Logistic Regression (CSV, JSON)
-|   +-- fl_mlp/                        # FL + MLP (CSV, JSON, checkpoints)
-|   +-- moe/                           # MOE experiment outputs
-|   |   +-- v1_initial/
-|   |   +-- v2_validation/
-|   |   +-- v3_merged/                 # <-- Final research results
-|   |   +-- v4_trial/
-|   |   +-- v5_train_test/
-|   |   +-- v6_lgbm/
-|   +-- alpha_sweep/                   # Per-dataset alpha sweep
-|   |   +-- raw_benchmarks/
-|   |   +-- combined/
-|   |   +-- statistics/
-|   +-- seed_runs/                     # Reproducibility runs (seeds 0-3, 42)
++-- results/                              # Aggregated cross-dataset results
+|   +-- combined/
+|   |   +-- all_benchmarks_seed42.csv        # Canonical headline results
+|   +-- ablations/
+|   |   +-- gate_analysis/                   # A1: gate weight diagnostics
+|   |   +-- centralised_baseline/            # A2: centralized upper bound
+|   |   +-- cost_analysis/                   # A4: cost-sensitive evaluation
+|   +-- seed_runs/
+|       +-- seed{0,1,2,3,42}/                # Full per-seed results
 |
-+-- scripts/                           # Standalone training & utility scripts
-|   +-- training/                      # Model training scripts
-|   +-- visualization/                 # Plotting and dashboard scripts
-|   +-- reports/                       # Report generation scripts
++-- scripts/
+|   +-- ablations/                        # a1-a4 ablation runners
+|   +-- inference/                        # Trained-model inference
+|   +-- reports/                          # Report + dashboard generation
 |
-+-- reports/                           # Generated outputs
-|   +-- figures/                       # Publication-quality figures
-|   +-- dashboards/                    # Interactive HTML dashboards
-|   +-- documents/                     # PDF / DOCX reports
++-- reports/
+|   +-- documents/                        # research_report.pdf (seeded, canonical)
+|   +-- figures/                          # Architecture diagrams
 |
-+-- paper/                             # Publication materials (SSI submission)
-|   +-- manuscript/                    # LaTeX / Word source files
-|   +-- figures/                       # Camera-ready figures
-|   +-- supplementary/                 # Supplementary materials
++-- paper/                                # SSI submission materials
+|   +-- manuscript/
+|   +-- figures/
+|   +-- supplementary/
 |
-+-- demo/                              # Live demo launcher
-|
-+-- data/                              # Datasets (gitignored)
-    +-- README.md                      # Download and placement instructions
++-- demo/                                 # Demo launcher
++-- data/                                 # Datasets (gitignored)
 ```
 
 ---
 
-## Quickstart
+## File Naming Convention
 
-### 1. Clone and install
+Result files drop the redundant dataset prefix (the folder already names the dataset):
+
+```
+experiments/<dataset>/results/
+  benchmark_alpha0.05.csv        # Final metrics per method
+  fl_history_alpha0.05.csv       # Per-round training history
+  figures/benchmark_alpha0.05.png
+```
+
+Alpha is always two decimal places: `0.05`, `0.10`, `0.50`.
+
+---
+
+## Key Results
+
+Canonical headline results: [`results/combined/all_benchmarks_seed42.csv`](results/combined/all_benchmarks_seed42.csv)
+
+Full write-up: [`reports/documents/research_report.pdf`](reports/documents/research_report.pdf)
+
+Each `benchmark_*.csv` reports F1, precision, recall, AUPRC, MCC, F2, AP@k, typology coverage, specificity, FPR, client equity, worst/best bank F1, and collaboration gain.
+
+---
+
+## Reproducing
 
 ```bash
-git clone https://github.com/ShreePatil19/Federated-Expert-Fusion-Framework-for-Cross-Bank-Fraud-Detection.git
-cd Federated-Expert-Fusion-Framework-for-Cross-Bank-Fraud-Detection
 pip install -r requirements.txt
 ```
 
-### 2. Add datasets
-
-See [`data/README.md`](data/README.md) for download links and placement instructions.
-
-### 3. Run experiments
-
-```bash
-# Run the main FL pipeline
-python main.py --data data/creditcard.csv --alpha 0.5
-
-# With synthetic data (no download needed)
-python main.py --synthetic
-```
+1. Download datasets per [`data/README.md`](data/README.md)
+2. Run `notebooks/alpha_sweep/moe_fl_alpha_sweep_main.ipynb` for the main sweep
+3. Run `notebooks/seed_runs/moe_fl_seed*.ipynb` for reproducibility runs
+4. Run `notebooks/aggregation/multi_seed_aggregator.ipynb` to combine
+5. Run `scripts/ablations/a*.py` for ablation studies
 
 ---
 
-## Key Concepts
+## Notes on Scope
 
-### Non-IID Data Partitioning
-
-Different banks see different fraud profiles. We simulate this using **Dirichlet sampling** with parameter alpha:
-
-```
-alpha = 0.05  -->  extremely non-IID (each bank sees mostly one class)
-alpha = 0.1   -->  strongly non-IID (realistic)
-alpha = 0.5   -->  moderately heterogeneous
-alpha -> inf  -->  IID (all banks see the same distribution)
-```
-
-### Mixture-of-Experts (MoE) Gating
-
-Instead of a single aggregated model, the MoE gating network learns to route each input sample to the best-performing expert (FL algorithm + backbone combination), yielding a **fusion model** that outperforms any single strategy.
+- **FedNova** appears as a row in the raw benchmark CSVs because it was run as part of the original sweep. It is excluded from the paper's analysis and no FedNova notebooks or model artifacts are included here.
+- **Statistical significance tests** (CD diagram, Friedman/Nemenyi) were computed on a pre-seed version of the data and are **not** included. They need re-running against `results/combined/` and `results/seed_runs/`.
 
 ---
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for team workflow, branch naming conventions, and how to add experiment results.
-
----
-
-## Team
-
-| Member | Focus Area |
-|--------|------------|
-| Shreeshailya Patil | FL framework, MoE fusion, ULB experiments |
-| Yike | IBM AML dataset experiments |
-| Nicholas | Reporting and analysis |
+See [CONTRIBUTING.md](CONTRIBUTING.md) for team workflow and conventions.
 
 ---
 
@@ -240,10 +189,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for team workflow, branch naming conventi
 
 - McMahan et al. (2017) -- *Communication-Efficient Learning of Deep Networks from Decentralized Data* (FedAvg)
 - Li et al. (2020) -- *Federated Optimization in Heterogeneous Networks* (FedProx)
-- Karimireddy et al. (2020) -- *SCAFFOLD: Stochastic Controlled Averaging for FL*
-- Fallah et al. (2020) -- *Personalized Federated Learning with Moreau Envelopes* (Per-FedAvg)
-- Li et al. (2021) -- *Model-Contrastive Federated Learning* (MOON)
-- Dwork & Roth (2014) -- *The Algorithmic Foundations of Differential Privacy*
+- Fallah et al. (2020) -- *Personalized Federated Learning: A Meta-Learning Approach* (Per-FedAvg)
+- Jacobs et al. (1991) -- *Adaptive Mixtures of Local Experts*
+- Demsar (2006) -- *Statistical Comparisons of Classifiers over Multiple Data Sets*
 
 ---
 

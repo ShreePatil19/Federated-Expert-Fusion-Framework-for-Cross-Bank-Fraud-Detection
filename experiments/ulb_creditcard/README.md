@@ -1,20 +1,19 @@
-# ULB Credit Card Fraud Experiments
+# ULB Credit Card Fraud
 
 **Dataset**: [Kaggle Credit Card Fraud Detection](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud)
+284,807 transactions, 492 fraudulent (0.17%), 28 PCA features + Amount + Time.
 
-## Experiments
+## Notebook
 
-| Experiment | FL Algorithm | Model | Privacy | Status |
-|------------|-------------|-------|---------|--------|
-| FedAvg + LR | FedAvg | Logistic Regression | DP / NoDP / Sparsification | Done |
-| FedAvg + MLP | FedAvg | MLP | DP / NoDP / Sparsification | Done |
-| FedProx + MLP | FedProx | MLP | DP / NoDP / Sparsification | Done |
-| SCAFFOLD + TabNet | SCAFFOLD | TabNet | -- | Done |
-| Per-FedAvg | Per-FedAvg | MLP | DP / NoDP / Sparsification | Done |
-| MOON + XGBoost | MOON | XGBoost + Neural | -- | Done |
-| MoE Fusion | All | All | -- | Done |
-| Alpha Sweep | All | MLP | -- | Done |
+Covered by the shared cross-dataset sweep:
+[`notebooks/alpha_sweep/moe_fl_alpha_sweep_main.ipynb`](../../notebooks/alpha_sweep/moe_fl_alpha_sweep_main.ipynb)
 
 ## Results
 
-Place CSV results, benchmark plots, and summary JSONs in `results/`.
+| File | Contents |
+|------|----------|
+| `results/benchmark_alpha{0.05,0.10,0.50}.csv` | Final metrics per method |
+| `results/fl_history_alpha{0.05,0.10,0.50}.csv` | Per-round FL training history |
+| `results/figures/benchmark_alpha*.png` | Benchmark comparison plots |
+
+Seed 42 is the canonical run. Additional seeds in [`results/seed_runs/`](../../results/seed_runs/).
