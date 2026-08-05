@@ -1,0 +1,10 @@
+strategy,mean_rank,family
+lgbm,1.6666666666666667,ML
+catboost,3.7333333333333334,ML
+moe_performance,3.8333333333333335,MoE
+moe_static,4.2,MoE
+xgb,4.666666666666667,ML
+moe_confidence,5.233333333333333,MoE
+fedprox,7.0,FL
+fedavg,7.266666666666667,FL
+persfl,7.4,FL

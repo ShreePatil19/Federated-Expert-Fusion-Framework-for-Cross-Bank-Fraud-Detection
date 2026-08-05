@@ -1,0 +1,13 @@
+gate,alpha,top_expert
+moe_confidence,0.05,"{'fednova': 2, 'fedprox': 1}"
+moe_confidence,0.1,"{'fedprox': 2, 'fednova': 1}"
+moe_confidence,0.5,{'fednova': 3}
+moe_performance,0.05,"{'lgbm': 1, 'fednova': 1, 'fedavg': 1}"
+moe_performance,0.1,"{'lgbm': 2, 'fedprox': 1}"
+moe_performance,0.5,"{'lgbm': 2, 'fedprox': 1}"
+moe_static,0.05,{'fedavg': 3}
+moe_static,0.1,"{'catboost': 2, 'fedavg': 1}"
+moe_static,0.5,{'catboost': 3}
+moe_typology_aware,0.05,"{'fednova': 2, 'persfl': 1}"
+moe_typology_aware,0.1,"{'persfl': 2, 'lgbm': 1}"
+moe_typology_aware,0.5,"{'persfl': 2, 'fedprox': 1}"

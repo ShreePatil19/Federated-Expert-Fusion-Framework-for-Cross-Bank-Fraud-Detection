@@ -1,0 +1,10 @@
+dataset,alpha,best_auprc_strategy,best_auprc,best_auprc_family,best_mcc_strategy,best_mcc,n_banks_with_fraud,total_test_fraud
+IBM,0.05,catboost,0.047,ML,persfl,0.0759,2,1561
+IBM,0.1,lgbm,0.0489,ML,lgbm,0.0698,2,1560
+IBM,0.5,moe_typology_aware,0.0556,MoE,fednova,0.1173,4,1561
+SAML,0.05,xgb,0.0551,ML,catboost,0.0313,2,1697
+SAML,0.1,lgbm,0.0638,ML,moe_performance,0.1122,4,1699
+SAML,0.5,xgb,0.2167,ML,lgbm,0.0455,4,1699
+ULB,0.05,xgb,0.2037,ML,fedavg,0.2107,1,52
+ULB,0.1,fedavg,0.437,FL,fedprox,0.4386,3,52
+ULB,0.5,fedavg,0.7713,FL,fednova,0.8163,4,52

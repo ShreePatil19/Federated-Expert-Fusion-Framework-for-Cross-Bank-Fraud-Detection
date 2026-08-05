@@ -1,0 +1,65 @@
+==============================================================================
+FL + MoE cross-bank fraud detection - significance tests
+==============================================================================
+Input:   results\combined\all_benchmarks_seed42.csv
+Metric:  auprc
+Blocks:  9 (dataset x alpha)
+Excluded: fednova (out of scope for the paper)
+Oracle (reported separately): moe_typology_aware
+
+Every (block, strategy) cell is a single run unless the input carries
+multiple seeds, in which case cells are seed means. The blocks are the
+unit of replication, so these tests rank methods within conditions and
+do not make a seed-variance claim.
+
+------------------------------------------------------------------------------
+ALL METHODS (oracle included)
+------------------------------------------------------------------------------
+k = 10 methods, N = 9 blocks
+Friedman chi2 = 12.0408, p = 0.21102
+Iman-Davenport F = 1.3969, p = 0.20574
+Nemenyi CD (alpha=0.05) = 4.5158
+
+Mean ranks (1 = best):
+     3.889  lgbm  [ML]
+     4.000  xgb  [ML]
+     4.556  moe_typology_aware  [MoE-oracle]
+     5.056  moe_performance  [MoE]
+     5.111  catboost  [ML]
+     5.722  moe_static  [MoE]
+     6.111  fedavg  [FL]
+     6.556  moe_confidence  [MoE]
+     6.889  persfl  [FL]
+     7.111  fedprox  [FL]
+
+Omnibus verdict at alpha=0.05: NOT significant.
+With no omnibus effect, the post-hoc CD groupings are descriptive only.
+
+------------------------------------------------------------------------------
+DEPLOYABLE ONLY (oracle excluded)
+------------------------------------------------------------------------------
+k = 9 methods, N = 9 blocks
+Friedman chi2 = 10.3858, p = 0.23898
+Iman-Davenport F = 1.3485, p = 0.23645
+Nemenyi CD (alpha=0.05) = 4.0047
+
+Mean ranks (1 = best):
+     3.444  lgbm  [ML]
+     3.667  xgb  [ML]
+     4.500  moe_performance  [MoE]
+     4.667  catboost  [ML]
+     5.000  moe_static  [MoE]
+     5.444  fedavg  [FL]
+     5.722  moe_confidence  [MoE]
+     6.111  persfl  [FL]
+     6.444  fedprox  [FL]
+
+Omnibus verdict at alpha=0.05: NOT significant.
+With no omnibus effect, the post-hoc CD groupings are descriptive only.
+
+------------------------------------------------------------------------------
+FAMILY-LEVEL WILCOXON (deployable only, family means per block)
+------------------------------------------------------------------------------
+  FL vs ML: mean 0.1925 vs 0.1833, 2/9 blocks won, p = 0.57031
+  FL vs MoE: mean 0.1925 vs 0.1896, 3/9 blocks won, p = 0.73438
+  ML vs MoE: mean 0.1833 vs 0.1896, 5/9 blocks won, p = 0.73438
