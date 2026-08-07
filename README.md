@@ -23,23 +23,9 @@ The framework is benchmarked across **three real-world fraud datasets**, **three
 
 ## Architecture
 
-```
-                        +---------------------------+
-                        |      GLOBAL SERVER        |
-                        |  MoE Gating / Fusion      |
-                        |  FL Aggregation           |
-                        +-----+----------+----------+
-                              |          |
-              weights only    |          |    weights only
-                  +-----------+          +-----------+
-                  |                                  |
-          +-------v--------+              +----------v-------+
-          |  Bank Client 1 |              |  Bank Client N   |
-          |  Local Model   |     ...      |  Local Model     |
-          |  Local Data    |              |  Local Data      |
-          +----------------+              +------------------+
-             (non-IID Dirichlet partition per bank)
-```
+![Three-phase expert-fusion pipeline](reports/figures/fig1_architecture.png)
+
+Three-phase expert-fusion pipeline: per-bank local specialists (XGBoost, LightGBM, CatBoost), federated MLP backbone aggregation (FedAvg, FedProx, FedNova, PersFL across four banks), and a fusion gate at inference (Static, Performance, Confidence, or oracle Typology-Aware). Each bank's gate fuses its own three trees with the four shared backbones; no tree crosses a bank boundary.
 
 ---
 
