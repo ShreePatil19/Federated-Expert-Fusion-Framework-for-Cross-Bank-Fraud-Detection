@@ -1,57 +1,17 @@
-# Datasets (too large for git)
-data/*.csv
-data/*.parquet
-data/*.h5
-data/*.pkl
-data/*.zip
-!data/README.md
-
-# Model checkpoints
-*.pt
-*.pth
-*.pkl
-*.h5
-*.onnx
-
 # Python
 __pycache__/
 *.py[cod]
 *$py.class
-*.egg-info/
-dist/
+*.so
+.Python
 build/
-.eggs/
+dist/
+*.egg-info/
 *.egg
-
-# Virtual environments
 .venv/
 venv/
-env/
+.env
+*.npz
 
-# Jupyter
-.ipynb_checkpoints/
-*.ipynb_metadata/
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# OS
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# Logs
-*.log
-wandb/
-runs/
-lightning_logs/
-
-# Temp
-*.tmp
-*.bak
-
-# CatBoost
+# CatBoost training scratch
 catboost_info/

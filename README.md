@@ -4,7 +4,6 @@
 
 [![Python](https://img.shields.io/badge/Python-3.9%2B-blue?style=flat-square&logo=python)](https://python.org)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-EE4C2C?style=flat-square&logo=pytorch)](https://pytorch.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 
 ---
 
@@ -17,15 +16,7 @@ Traditional fraud detection requires pooling transaction data in a central serve
 - Raw transactions **never leave the originating institution**
 - A **gating network** fuses expert predictions at inference time
 
-The framework is benchmarked across **three real-world fraud datasets**, **three non-IID levels**, and **five random seeds**.
-
----
-
-## Architecture
-
-![Three-phase expert-fusion pipeline](reports/figures/fig1_architecture.png)
-
-Three-phase expert-fusion pipeline: per-bank local specialists (XGBoost, LightGBM, CatBoost), federated MLP backbone aggregation (FedAvg, FedProx, FedNova, PersFL across four banks), and a fusion gate at inference (Static, Performance, Confidence, or oracle Typology-Aware). Each bank's gate fuses its own three trees with the four shared backbones; no tree crosses a bank boundary.
+The framework is benchmarked across **three real-world fraud datasets**, **three non-IID levels** (Dirichlet alpha in {0.05, 0.10, 0.50}), and **five random seeds** (0, 1, 2, 3, 42).
 
 ---
 
@@ -54,147 +45,85 @@ Three-phase expert-fusion pipeline: per-bank local specialists (XGBoost, LightGB
 | **IBM AML** | IBM synthetic AML | Variants: HI/LI x Small/Medium/Large |
 | **SAML** | Anti-money laundering | Typology-labelled transactions |
 
-Datasets are **gitignored**. See [`data/README.md`](data/README.md) for download instructions.
-
-**Non-IID levels:** Dirichlet alpha in {0.05, 0.10, 0.50}
-
-**Seed coverage:**
-
-| Dataset | Seeds |
-|---------|-------|
-| IBM HI-Small | 0, 1, 2, 3, 42 |
-| SAML | 0, 1, 2, 3, 42 |
-| ULB | 0, 1, 2, 3, 42 |
-
 ---
 
-## Project Structure
+## Repository Structure
+
+Each dataset has its own directory with `input/` (experiment notebooks) and `output/` (results).
 
 ```
 .
 +-- README.md
-+-- LICENSE
-+-- requirements.txt
++-- .gitignore
 |
-+-- notebooks/                            # Cross-dataset experiment notebooks
-|   +-- alpha_sweep/
-|   |   +-- moe_fl_alpha_sweep_main.ipynb    # Main experiment (all 3 datasets x 3 alphas)
-|   +-- seed_runs/
-|   |   +-- moe_fl_seed{0,1,2,3,42}.ipynb    # Reproducibility runs
-|   +-- aggregation/
-|       +-- multi_seed_aggregator.ipynb      # Aggregates seeds into combined results
++-- ULB/
+|   +-- input/
+|   |   +-- sweep_ULB.ipynb
+|   +-- output/
+|       +-- ulb_alpha{0.05,0.1,0.5}_seed{0,1,2,3,42}_benchmark.csv
+|       +-- ulb_alpha{0.05,0.1,0.5}_seed{0,1,2,3,42}_fl_history.csv
+|       +-- ulb_alpha{0.05,0.1,0.5}_benchmark_results.png
+|       +-- all_benchmarks_combined*.csv
+|       +-- a1-a4 ablation outputs + charts
+|       +-- gate_weights_log.jsonl
 |
-+-- experiments/                          # Per-dataset experiments
-|   +-- ulb_creditcard/
-|   |   +-- notebooks/                       # ULB sweep notebook
-|   |   +-- results/                         # 5-seed benchmark + fl_history per alpha
-|   +-- ibm_aml/
-|   |   +-- notebooks/                       # Per-variant and multi-seed sweep notebooks
-|   |   +-- results/
-|   |       +-- variants/                    # hi_small, hi_medium, hi_large, li_small, li_large
-|   |       +-- multiseed_5x/                # 5-seed pooled re-run + cost/gate analysis
-|   |       +-- seed_runs/                   # Raw per-seed outputs (part1, part2, part3)
-|   +-- saml/
-|       +-- notebooks/                       # Per-algorithm and multi-seed sweep notebooks
-|       +-- results/                         # 5-seed benchmark + fl_history per alpha
++-- ibm/
+|   +-- input/
+|   |   +-- sweep_IBM_part{1,2,3}.ipynb
+|   +-- output/
+|       +-- part1/  (seeds 0, 42)
+|       +-- part2/  (seeds 1, 2)
+|       +-- part3/  (seed 3)
+|       +-- charts/
+|       +-- ibm_pooled_multiseed.csv
+|       +-- IBM_ANALYSIS.md
+|       +-- wilcoxon_*.csv, cost_*.csv, gate_stability.csv
 |
-+-- results/                              # Aggregated cross-dataset results
-|   +-- combined/
-|   |   +-- all_benchmarks_seed42.csv        # Canonical headline results
-|   +-- synthesis/                           # Pivots, winners, determinism check
-|   +-- statistics/
-|       +-- ibm_5seed/                       # Friedman + Nemenyi + Wilcoxon (significant)
-|       +-- cross_dataset_seed42/            # Same tests, single seed (underpowered)
-|
-+-- scripts/
-|   +-- ablations/                        # a1-a5 ablation and significance runners
-|   +-- inference/                        # Trained-model inference
-|   +-- reports/                          # Report + dashboard generation
-|
-+-- reports/
-|   +-- documents/                        # research_report.pdf
-|   +-- figures/                          # Architecture diagrams
-|
-+-- data/                                 # Datasets (gitignored)
++-- saml/
+    +-- input/
+    |   +-- moe-fl-saml-summary.ipynb
+    |   +-- sweep_SAML_part{1,2}.ipynb
+    +-- output/
+        +-- saml_alpha{0.05,0.1,0.5}_seed{0,1,2,3,42}_benchmark.csv
+        +-- saml_alpha{0.05,0.1,0.5}_seed{0,1,2,3,42}_fl_history.csv
+        +-- saml_alpha0.5_benchmark_results.png
 ```
 
 ---
 
-## File Naming Convention
+## Seed Coverage
 
-Result files drop the redundant dataset prefix (the folder already names the dataset):
+All three datasets have full 5-seed coverage across all alpha levels.
 
-```
-experiments/<dataset>/results/
-  benchmark_alpha0.05.csv        # Final metrics per method
-  fl_history_alpha0.05.csv       # Per-round training history
-  figures/benchmark_alpha0.05.png
-```
-
-Alpha is always two decimal places: `0.05`, `0.10`, `0.50`.
+| Dataset | Seeds | Alphas |
+|---------|-------|--------|
+| ULB Credit Card | 0, 1, 2, 3, 42 | 0.05, 0.10, 0.50 |
+| IBM AML (HI-Small) | 0, 1, 2, 3, 42 | 0.05, 0.10, 0.50 |
+| SAML | 0, 1, 2, 3, 42 | 0.05, 0.10, 0.50 |
 
 ---
 
 ## Key Results
 
-Canonical headline results: [`results/combined/all_benchmarks_seed42.csv`](results/combined/all_benchmarks_seed42.csv)
-
-Full write-up: [`reports/documents/research_report.pdf`](reports/documents/research_report.pdf)
-
 Each `benchmark_*.csv` reports F1, precision, recall, AUPRC, MCC, F2, AP@k, typology coverage, specificity, FPR, client equity, worst/best bank F1, and collaboration gain.
 
----
+Each `fl_history_*.csv` records per-round training history for the federated algorithms.
 
-## Reproducing
-
-```bash
-pip install -r requirements.txt
-```
-
-1. Download datasets per [`data/README.md`](data/README.md)
-2. Run `notebooks/alpha_sweep/moe_fl_alpha_sweep_main.ipynb` for the main sweep
-3. Run `notebooks/seed_runs/moe_fl_seed*.ipynb` for reproducibility runs
-4. Run `notebooks/aggregation/multi_seed_aggregator.ipynb` to combine
-5. Run `scripts/ablations/a*.py` for ablation studies and significance tests
-
-Seed-42 cells are byte-identical across independent reruns (see
-[`results/synthesis/reproducibility.csv`](results/synthesis/reproducibility.csv), 9/9 cells matching).
-
----
-
-## Statistical Significance
-
-Re-run 2026-08-05 with FedNova excluded. See [`results/statistics/`](results/statistics/) for the full report.
-
-| Analysis | Blocks | Verdict |
-|----------|--------|---------|
-| IBM HI-Small, 5 seeds | 15 (3 alpha x 5 seeds) | **Significant** (p < 0.00001) |
-| Cross-dataset, seed 42 only | 9 (3 datasets x 3 alpha) | Not significant (p = 0.24) |
-
-On IBM with 5 seeds, deployable MoE significantly beats the FL family (p = 0.0006); local trees still lead MoE but not significantly (p = 0.083).
-
-The cross-dataset test is underpowered at one seed. **SAML and ULB still need their remaining seeds re-run** before a cross-dataset significance claim can be made.
+See `ibm/output/IBM_ANALYSIS.md` for the pooled multi-seed IBM analysis.
 
 ---
 
 ## Notes on Scope
 
-- **FedNova** was run in the original sweep but is out of scope. It is excluded from all statistical analysis, and no FedNova notebooks or model artifacts are included. It still appears as a row in the raw benchmark CSVs, which are kept as the unedited experimental record.
+- **FedNova** was run in the original sweep but is out of scope for the paper. It still appears as a row in the raw benchmark CSVs, which are kept as the unedited experimental record.
 - **`moe_typology_aware` is an oracle gate.** It uses privileged typology labels at inference that are not available in production, so every number involving it is an upper bound, not a deployable result.
-- Results here are the **August re-run**, which supersedes the April sweep. The numbers differ materially (for example ULB alpha=0.50 FedAvg moved from 0.843 to 0.771), so figures quoted from the April data need updating.
 
 ---
 
 ## References
 
-- McMahan et al. (2017) -- *Communication-Efficient Learning of Deep Networks from Decentralized Data* (FedAvg)
-- Li et al. (2020) -- *Federated Optimization in Heterogeneous Networks* (FedProx)
-- Fallah et al. (2020) -- *Personalized Federated Learning: A Meta-Learning Approach* (Per-FedAvg)
-- Jacobs et al. (1991) -- *Adaptive Mixtures of Local Experts*
-- Demsar (2006) -- *Statistical Comparisons of Classifiers over Multiple Data Sets*
-
----
-
-## License
-
-MIT -- see [LICENSE](LICENSE) for details.
+- McMahan et al. (2017), *Communication-Efficient Learning of Deep Networks from Decentralized Data* (FedAvg)
+- Li et al. (2020), *Federated Optimization in Heterogeneous Networks* (FedProx)
+- Fallah et al. (2020), *Personalized Federated Learning: A Meta-Learning Approach* (Per-FedAvg)
+- Jacobs et al. (1991), *Adaptive Mixtures of Local Experts*
+- Demsar (2006), *Statistical Comparisons of Classifiers over Multiple Data Sets*
