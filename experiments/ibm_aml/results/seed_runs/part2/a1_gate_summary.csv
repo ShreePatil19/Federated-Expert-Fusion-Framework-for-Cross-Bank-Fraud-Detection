@@ -1,0 +1,13 @@
+gate,dataset,alpha,top_expert,top_expert_mean_weight,ml_share,fl_share,collapsed_to_one_expert
+moe_confidence,IBM,0.05,fednova,0.175,0.106,0.171,False
+moe_performance,IBM,0.05,fednova,0.187,0.118,0.161,False
+moe_static,IBM,0.05,fedavg,0.17,0.107,0.17,False
+moe_typology_aware,IBM,0.05,fednova,0.179,0.124,0.157,False
+moe_confidence,IBM,0.1,fedprox,0.145,0.141,0.144,False
+moe_performance,IBM,0.1,fedprox,0.184,0.112,0.166,False
+moe_static,IBM,0.1,catboost,0.143,0.143,0.143,False
+moe_typology_aware,IBM,0.1,persfl,0.193,0.117,0.163,False
+moe_confidence,IBM,0.5,fednova,0.146,0.142,0.143,False
+moe_performance,IBM,0.5,lgbm,0.184,0.176,0.118,False
+moe_static,IBM,0.5,catboost,0.143,0.143,0.143,False
+moe_typology_aware,IBM,0.5,persfl,0.23,0.138,0.146,False

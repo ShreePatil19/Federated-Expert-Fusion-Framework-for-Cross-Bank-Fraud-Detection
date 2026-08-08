@@ -1,0 +1,123 @@
+==============================================================================
+A3 - Multi-Seed Statistical Tests
+Seeds: [np.int64(1), np.int64(2)]   n_conditions=3   n_seeds=2
+Effective paired blocks for Wilcoxon: 6
+==============================================================================
+
+------------------------------------------------------------------------------
+1) Per-cell AUPRC mean +/- std across seeds
+------------------------------------------------------------------------------
+Wrote a3_statistics_summary.csv  (33 rows)
+
+AUPRC mean pivot (dataset x alpha x strategy):
+strategy       catboost  fedavg  fednova  fedprox    lgbm  moe_confidence  moe_performance  moe_static  moe_typology_aware  persfl     xgb
+dataset alpha                                                                                                                             
+IBM     0.05     0.0454  0.0338   0.0280   0.0362  0.0506          0.0367           0.0371      0.0369              0.0562  0.0396  0.0450
+        0.10     0.0530  0.0260   0.0251   0.0231  0.0492          0.0516           0.0526      0.0518              0.0585  0.0258  0.0516
+        0.50     0.0431  0.0409   0.0406   0.0327  0.0504          0.0450           0.0452      0.0453              0.0544  0.0321  0.0427
+
+AUPRC std pivot:
+strategy       catboost  fedavg  fednova  fedprox    lgbm  moe_confidence  moe_performance  moe_static  moe_typology_aware  persfl     xgb
+dataset alpha                                                                                                                             
+IBM     0.05     0.0006  0.0108   0.0083   0.0196  0.0014          0.0082           0.0079      0.0082              0.0055  0.0013  0.0011
+        0.10     0.0115  0.0060   0.0103   0.0054  0.0042          0.0351           0.0347      0.0350              0.0387  0.0111  0.0091
+        0.50     0.0001  0.0037   0.0021   0.0041  0.0006          0.0016           0.0011      0.0017              0.0035  0.0156  0.0001
+
+------------------------------------------------------------------------------
+2) Friedman rank test
+------------------------------------------------------------------------------
+  [All 11 methods]  n_blocks=6  k=11
+    chi2=40.2350  df=10  p=0.000015  ***
+    Average ranks (1=best):
+      MoE-TypAware            1.500
+      LightGBM                2.667
+      MoE-Perf                4.583
+      CatBoost                4.833
+      MoE-Static              4.917
+      XGBoost                 5.500
+      MoE-Conf                6.000
+      PersFL                  8.333
+      FedAvg                  8.667
+      FedProx                 9.000
+      FedNova                 10.000
+  [10 methods (no oracle)]  n_blocks=6  k=10
+    chi2=32.3509  df=9  p=0.000173  ***
+    Average ranks (1=best):
+      LightGBM                1.833
+      MoE-Perf                3.583
+      MoE-Static              3.917
+      CatBoost                4.000
+      XGBoost                 4.667
+      MoE-Conf                5.000
+      PersFL                  7.333
+      FedAvg                  7.667
+      FedProx                 8.000
+      FedNova                 9.000
+
+------------------------------------------------------------------------------
+3) Wilcoxon signed-rank -- family comparisons
+------------------------------------------------------------------------------
+  [MoE_mean(no_oracle) vs FL_mean]  n=6  W=0.0  p=0.0312 *  delta=+0.56 (large)  +/-=6/0
+  [MoE_mean(no_oracle) vs ML_mean]  n=6  W=7.0  p=0.5625 ns  delta=-0.50 (large)  +/-=2/4
+  [MoE_mean(all) vs FL_mean]  n=6  W=0.0  p=0.0312 *  delta=+0.67 (large)  +/-=6/0
+  [MoE_mean(all) vs ML_mean]  n=6  W=9.0  p=0.8438 ns  delta=+0.11 (negligible)  +/-=4/2
+  [MoE_best(no_oracle) vs FL_best]  n=6  W=9.0  p=0.8438 ns  delta=+0.17 (small)  +/-=4/2
+  [MoE_best(no_oracle) vs ML_best]  n=6  W=4.0  p=0.2188 ns  delta=-0.61 (large)  +/-=1/5
+
+------------------------------------------------------------------------------
+4) Wilcoxon signed-rank -- each method vs FedAvg
+------------------------------------------------------------------------------
+  [CatBoost               vs FedAvg]  n=6  W=1.0  p=0.0625 ns  delta=+0.89 (large)
+  [FedNova                vs FedAvg]  n=6  W=3.0  p=0.1250 ns  delta=-0.11 (negligible)
+  [FedProx                vs FedAvg]  n=6  W=5.0  p=0.3125 ns  delta=-0.22 (small)
+  [LightGBM               vs FedAvg]  n=6  W=0.0  p=0.0312 *  delta=+1.00 (large)
+  [MoE-Conf               vs FedAvg]  n=6  W=0.0  p=0.0312 *  delta=+0.56 (large)
+  [MoE-Perf               vs FedAvg]  n=6  W=0.0  p=0.0312 *  delta=+0.56 (large)
+  [MoE-Static             vs FedAvg]  n=6  W=0.0  p=0.0312 *  delta=+0.56 (large)
+  [MoE-TypAware           vs FedAvg]  n=6  W=0.0  p=0.0312 *  delta=+0.83 (large)
+  [PersFL                 vs FedAvg]  n=6  W=10.0  p=1.0000 ns  delta=-0.11 (negligible)
+  [XGBoost                vs FedAvg]  n=6  W=1.0  p=0.0625 ns  delta=+0.89 (large)
+
+Wrote a3_wilcoxon.csv
+
+------------------------------------------------------------------------------
+5) Kruskal-Wallis -- FL vs ML vs MoE
+------------------------------------------------------------------------------
+  [excl. oracle]  H=26.0855  df=2  p=0.0000 ***
+  [incl. oracle]  H=25.8858  df=2  p=0.0000 ***
+
+------------------------------------------------------------------------------
+6) Spearman: AUPRC vs alpha per dataset
+------------------------------------------------------------------------------
+  IBM     rho=+0.093  p=4.60e-01 ns  (n=66)
+
+------------------------------------------------------------------------------
+7) Bootstrap 95% CIs using seed variance (true CIs)
+------------------------------------------------------------------------------
+  IBM     best=LightGBM            mean=0.0501  95% CI=[0.0484, 0.0514]  (n_obs=6)
+
+------------------------------------------------------------------------------
+8) Cohen's d / Hedges' g vs FedAvg
+------------------------------------------------------------------------------
+  CatBoost                d=+1.075  g=+0.906  (large)
+  FedNova                 d=-0.543  g=-0.457  (medium)
+  FedProx                 d=-0.412  g=-0.347  (small)
+  LightGBM                d=+2.183  g=+1.839  (large)
+  MoE-Conf                d=+0.627  g=+0.528  (medium)
+  MoE-Perf                d=+0.651  g=+0.548  (medium)
+  MoE-Static              d=+0.642  g=+0.541  (medium)
+  MoE-TypAware            d=+1.310  g=+1.103  (large)
+  PersFL                  d=-0.089  g=-0.075  (negligible)
+  XGBoost                 d=+1.063  g=+0.895  (large)
+
+------------------------------------------------------------------------------
+9) Mean +/- std AUPRC chart
+------------------------------------------------------------------------------
+Chart saved: chart_a3_mean_std.png
+
+==============================================================================
+FILES WRITTEN
+==============================================================================
+  a3_statistics_summary.csv  (1,736 bytes)
+  a3_wilcoxon.csv  (996 bytes)
+  chart_a3_mean_std.png  (69,554 bytes)

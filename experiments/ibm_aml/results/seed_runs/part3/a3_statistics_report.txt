@@ -1,0 +1,113 @@
+==============================================================================
+A3 - Multi-Seed Statistical Tests
+Seeds: [np.int64(3)]   n_conditions=3   n_seeds=1
+Effective paired blocks for Wilcoxon: 3
+==============================================================================
+
+------------------------------------------------------------------------------
+1) Per-cell AUPRC mean +/- std across seeds
+------------------------------------------------------------------------------
+Wrote a3_statistics_summary.csv  (33 rows)
+
+AUPRC mean pivot (dataset x alpha x strategy):
+strategy       catboost  fedavg  fednova  fedprox    lgbm  moe_confidence  moe_performance  moe_static  moe_typology_aware  persfl     xgb
+dataset alpha                                                                                                                             
+IBM     0.05     0.0475  0.0487   0.0033   0.0370  0.0529          0.0326           0.0378      0.0323              0.0213  0.0257  0.0451
+        0.10     0.0448  0.0227   0.0179   0.0241  0.0475          0.0287           0.0306      0.0292              0.0301  0.0352  0.0457
+        0.50     0.0467  0.0334   0.0353   0.0281  0.0526          0.0385           0.0392      0.0387              0.0439  0.0327  0.0463
+
+AUPRC std pivot:
+strategy       catboost  fedavg  fednova  fedprox  lgbm  moe_confidence  moe_performance  moe_static  moe_typology_aware  persfl  xgb
+dataset alpha                                                                                                                        
+IBM     0.05        0.0     0.0      0.0      0.0   0.0             0.0              0.0         0.0                 0.0     0.0  0.0
+        0.10        0.0     0.0      0.0      0.0   0.0             0.0              0.0         0.0                 0.0     0.0  0.0
+        0.50        0.0     0.0      0.0      0.0   0.0             0.0              0.0         0.0                 0.0     0.0  0.0
+
+------------------------------------------------------------------------------
+2) Friedman rank test
+------------------------------------------------------------------------------
+  [All 11 methods]  n_blocks=3  k=11
+    chi2=20.7879  df=10  p=0.022622  *
+    Average ranks (1=best):
+      LightGBM                1.000
+      CatBoost                2.667
+      XGBoost                 3.000
+      MoE-Perf                5.000
+      MoE-TypAware            6.667
+      FedAvg                  7.000
+      MoE-Static              7.000
+      MoE-Conf                7.333
+      PersFL                  7.667
+      FedProx                 8.667
+      FedNova                 10.000
+  [10 methods (no oracle)]  n_blocks=3  k=10
+    chi2=19.5818  df=9  p=0.020676  *
+    Average ranks (1=best):
+      LightGBM                1.000
+      CatBoost                2.667
+      XGBoost                 3.000
+      MoE-Perf                4.667
+      FedAvg                  6.333
+      MoE-Static              6.333
+      MoE-Conf                6.667
+      PersFL                  7.333
+      FedProx                 8.000
+      FedNova                 9.000
+
+------------------------------------------------------------------------------
+3) Wilcoxon signed-rank -- family comparisons
+------------------------------------------------------------------------------
+  [MoE_mean(no_oracle) vs FL_mean]  n=3  W=nan  p=1.0000 ns  delta=+0.78 (large)  +/-=3/0
+  [MoE_mean(no_oracle) vs ML_mean]  n=3  W=nan  p=1.0000 ns  delta=-1.00 (large)  +/-=0/3
+  [MoE_mean(all) vs FL_mean]  n=3  W=nan  p=1.0000 ns  delta=+0.56 (large)  +/-=3/0
+  [MoE_mean(all) vs ML_mean]  n=3  W=nan  p=1.0000 ns  delta=-1.00 (large)  +/-=0/3
+  [MoE_best(no_oracle) vs FL_best]  n=3  W=nan  p=1.0000 ns  delta=-0.11 (negligible)  +/-=1/2
+  [MoE_best(no_oracle) vs ML_best]  n=3  W=nan  p=1.0000 ns  delta=-1.00 (large)  +/-=0/3
+
+------------------------------------------------------------------------------
+4) Wilcoxon signed-rank -- each method vs FedAvg
+------------------------------------------------------------------------------
+
+Wrote a3_wilcoxon.csv
+
+------------------------------------------------------------------------------
+5) Kruskal-Wallis -- FL vs ML vs MoE
+------------------------------------------------------------------------------
+  [excl. oracle]  H=16.4097  df=2  p=0.0003 ***
+  [incl. oracle]  H=17.2171  df=2  p=0.0002 ***
+
+------------------------------------------------------------------------------
+6) Spearman: AUPRC vs alpha per dataset
+------------------------------------------------------------------------------
+  IBM     rho=+0.138  p=4.42e-01 ns  (n=33)
+
+------------------------------------------------------------------------------
+7) Bootstrap 95% CIs using seed variance (true CIs)
+------------------------------------------------------------------------------
+  IBM     best=LightGBM            mean=0.0510  95% CI=[0.0475, 0.0529]  (n_obs=3)
+
+------------------------------------------------------------------------------
+8) Cohen's d / Hedges' g vs FedAvg
+------------------------------------------------------------------------------
+  CatBoost                d=+0.969  g=+0.554  (large)
+  FedNova                 d=-0.629  g=-0.359  (medium)
+  FedProx                 d=-0.794  g=-0.454  (medium)
+  LightGBM                d=+1.508  g=+0.862  (large)
+  MoE-Conf                d=-0.133  g=-0.076  (negligible)
+  MoE-Perf                d=+0.091  g=+0.052  (negligible)
+  MoE-Static              d=-0.119  g=-0.068  (negligible)
+  MoE-TypAware            d=-0.150  g=-0.086  (negligible)
+  PersFL                  d=-0.208  g=-0.119  (small)
+  XGBoost                 d=+0.802  g=+0.458  (large)
+
+------------------------------------------------------------------------------
+9) Mean +/- std AUPRC chart
+------------------------------------------------------------------------------
+Chart saved: chart_a3_mean_std.png
+
+==============================================================================
+FILES WRITTEN
+==============================================================================
+  a3_statistics_summary.csv  (1,082 bytes)
+  a3_wilcoxon.csv  (377 bytes)
+  chart_a3_mean_std.png  (67,084 bytes)

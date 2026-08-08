@@ -58,15 +58,13 @@ Datasets are **gitignored**. See [`data/README.md`](data/README.md) for download
 
 **Non-IID levels:** Dirichlet alpha in {0.05, 0.10, 0.50}
 
-**Seed coverage in the current (August) re-run:**
+**Seed coverage:**
 
 | Dataset | Seeds |
 |---------|-------|
 | IBM HI-Small | 0, 1, 2, 3, 42 |
-| SAML | 42 (partial 0) |
-| ULB | 42 |
-
-SAML and ULB still need seeds 1 to 3 re-run to support a cross-dataset significance claim.
+| SAML | 0, 1, 2, 3, 42 |
+| ULB | 0, 1, 2, 3, 42 |
 
 ---
 
@@ -75,7 +73,6 @@ SAML and ULB still need seeds 1 to 3 re-run to support a cross-dataset significa
 ```
 .
 +-- README.md
-+-- CONTRIBUTING.md
 +-- LICENSE
 +-- requirements.txt
 |
@@ -89,15 +86,17 @@ SAML and ULB still need seeds 1 to 3 re-run to support a cross-dataset significa
 |
 +-- experiments/                          # Per-dataset experiments
 |   +-- ulb_creditcard/
-|   |   +-- results/                         # benchmark + fl_history per alpha
+|   |   +-- notebooks/                       # ULB sweep notebook
+|   |   +-- results/                         # 5-seed benchmark + fl_history per alpha
 |   +-- ibm_aml/
-|   |   +-- notebooks/                       # Per-variant alpha sweeps
+|   |   +-- notebooks/                       # Per-variant and multi-seed sweep notebooks
 |   |   +-- results/
 |   |       +-- variants/                    # hi_small, hi_medium, hi_large, li_small, li_large
 |   |       +-- multiseed_5x/                # 5-seed pooled re-run + cost/gate analysis
+|   |       +-- seed_runs/                   # Raw per-seed outputs (part1, part2, part3)
 |   +-- saml/
-|       +-- notebooks/                       # Per-algorithm notebooks
-|       +-- results/
+|       +-- notebooks/                       # Per-algorithm and multi-seed sweep notebooks
+|       +-- results/                         # 5-seed benchmark + fl_history per alpha
 |
 +-- results/                              # Aggregated cross-dataset results
 |   +-- combined/
@@ -113,15 +112,9 @@ SAML and ULB still need seeds 1 to 3 re-run to support a cross-dataset significa
 |   +-- reports/                          # Report + dashboard generation
 |
 +-- reports/
-|   +-- documents/                        # research_report.pdf (seeded, canonical)
+|   +-- documents/                        # research_report.pdf
 |   +-- figures/                          # Architecture diagrams
 |
-+-- paper/                                # SSI submission materials
-|   +-- manuscript/
-|   +-- figures/
-|   +-- supplementary/
-|
-+-- demo/                                 # Demo launcher
 +-- data/                                 # Datasets (gitignored)
 ```
 
@@ -189,12 +182,6 @@ The cross-dataset test is underpowered at one seed. **SAML and ULB still need th
 - **FedNova** was run in the original sweep but is out of scope. It is excluded from all statistical analysis, and no FedNova notebooks or model artifacts are included. It still appears as a row in the raw benchmark CSVs, which are kept as the unedited experimental record.
 - **`moe_typology_aware` is an oracle gate.** It uses privileged typology labels at inference that are not available in production, so every number involving it is an upper bound, not a deployable result.
 - Results here are the **August re-run**, which supersedes the April sweep. The numbers differ materially (for example ULB alpha=0.50 FedAvg moved from 0.843 to 0.771), so figures quoted from the April data need updating.
-
----
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for team workflow and conventions.
 
 ---
 

@@ -1,0 +1,7 @@
+test,comparison,n,W,p,cliff_delta,effect
+family,MoE_mean(no_oracle) vs FL_mean,3,,1.0,0.7778,large
+family,MoE_mean(no_oracle) vs ML_mean,3,,1.0,-1.0,large
+family,MoE_mean(all) vs FL_mean,3,,1.0,0.5556,large
+family,MoE_mean(all) vs ML_mean,3,,1.0,-1.0,large
+family,MoE_best(no_oracle) vs FL_best,3,,1.0,-0.1111,negligible
+family,MoE_best(no_oracle) vs ML_best,3,,1.0,-1.0,large
